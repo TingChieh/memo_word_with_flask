@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="card card--narrow auth-card">
+        <h1>欢迎回来</h1>
+        <p class="word-meta">登录后即可同步你的单词和复习进度。</p>
+        <form action="" method="post" novalidate>
+            {{ form.hidden_tag() }}
+            <p>
+                {{ form.username.label }}
+                {{ form.username(size=32, placeholder='Your username') }}
+                {% for error in form.username.errors %}
+                <span class="error-text">{{ error }}</span>
+                {% endfor %}
+            </p>
+            <p>
+                {{ form.password.label }}
+                {{ form.password(size=32, placeholder='Password') }}
+                {% for error in form.password.errors %}
+                <span class="error-text">{{ error }}</span>
+                {% endfor %}
+            </p>
+            <p class="word-meta">
+                {{ form.remember_me() }} {{ form.remember_me.label }}
+            </p>
+            <div class="form-actions">
+                {{ form.submit(class_='button') }}
+                <a class="button secondary" href="{{ url_for('register') }}">Create account</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}

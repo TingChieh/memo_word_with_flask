@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="card card--narrow">
+        <h1>Edit word</h1>
+        <form action="" method="post" novalidate>
+            {{ form.hidden_tag() }}
+            <p>
+                {{ form.word.label }}
+                {{ form.word(size=40) }}
+                {% for error in form.word.errors %}
+                <span class="error-text">{{ error }}</span>
+                {% endfor %}
+            </p>
+            <p>
+                {{ form.meaning.label }}
+                {{ form.meaning(rows=4, placeholder='Update meaning or notes here') }}
+                {% for error in form.meaning.errors %}
+                <span class="error-text">{{ error }}</span>
+                {% endfor %}
+            </p>
+            <p>
+                {{ form.example.label }}
+                {{ form.example(rows=3, placeholder='Optional example sentence') }}
+            </p>
+            <div class="form-actions">
+                {{ form.submit(class_='button') }}
+                <a class="button secondary" href="{{ url_for('words') }}">Cancel</a>
+            </div>
+        </form>
+        <form action="{{ url_for('delete_word', word_id=word.id) }}" method="post" onsubmit="return confirm('Delete this word?');">
+            {{ delete_form.hidden_tag() }}
+            {{ delete_form.submit(class_='button secondary', value='Delete word') }}
+        </form>
+    </div>
+{% endblock %}

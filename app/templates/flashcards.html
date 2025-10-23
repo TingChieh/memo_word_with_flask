@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="card card--narrow">
+        <h1>Flashcard</h1>
+        {% if word %}
+            <p class="word-meta">{{ remaining }} 个待复习单词{% if upcoming and remaining == 0 %}（显示即将到来的复习）{% endif %}</p>
+        {% else %}
+            <p class="word-meta">今天没有需要复习的单词，做得很棒！</p>
+        {% endif %}
+    </div>
+
+    {% if word %}
+    <div class="flashcard-wrapper">
+        <div class="flashcard" id="flashcard">
+            <div class="flashcard-inner">
+                <div class="flashcard-face">
+                    <div class="flashcard-front-title">{{ word.word }}</div>
+                    <div class="flashcard-meta">点击下方按钮查看释义</div>
+                </div>
+                <div class="flashcard-face back">
+                    <h2>{{ word.word }}</h2>
+                    <p>{{ word.meaning.replace('\n', '<br>')|safe }}</p>
+                    {% if word.example %}
+                    <blockquote>{{ word.example }}</blockquote>
+                    {% endif %}
+                    <p class="flashcard-meta">Level {{ word.level }} · 下一次复习 {{ word.next_review }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="form-actions">
+            <button type="button" class="button secondary" id="toggle-card">Show meaning</button>
+            {% if shuffle %}
+                <a class="button secondary" href="{{ url_for('flashcards') }}">Ordered mode</a>
+            {% else %}
+                <a class="button secondary" href="{{ url_for('flashcards', mode='shuffle') }}">Shuffle mode</a>
+            {% endif %}
+        </div>
+        <form action="{{ url_for('flashcards') }}" method="post" class="form-actions">
+            {{ form.hidden_tag() }}
+            {{ form.word_id() }}
+            {{ form.remembered(class_='button') }}
+            {{ form.forgot(class_='button secondary') }}
+        </form>
+    </div>
+    {% else %}
+    <div class="card card--narrow empty-state">
+        <p>可以到 <a href="{{ url_for('add_word') }}">添加单词</a> 页面补充新的词汇。</p>
+    </div>
+    {% endif %}
+
+    <script>
+        const flashcard = document.getElementById('flashcard');
+        const toggleBtn = document.getElementById('toggle-card');
+        if (flashcard && toggleBtn) {
+            toggleBtn.addEventListener('click', () => {
+                flashcard.classList.toggle('is-flipped');
+                toggleBtn.textContent = flashcard.classList.contains('is-flipped') ? 'Hide meaning' : 'Show meaning';
+            });
+        }
+    </script>
+{% endblock %}

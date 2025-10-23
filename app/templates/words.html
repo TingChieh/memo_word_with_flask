@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="card">
+        <h1>All words</h1>
+        <div class="word-summary">
+            <span><strong>{{ stats.total }}</strong> words tracked</span>
+            <span><strong>{{ stats.due }}</strong> due for review</span>
+            <span><strong>{{ stats.mastered }}</strong> mastered</span>
+        </div>
+
+        <form action="{{ url_for('words') }}" method="get" class="search-bar" novalidate>
+            {{ form.q(class_='search-input', placeholder='Search by word or meaning', value=keyword) }}
+            {{ form.submit(class_='button') }}
+            {% if keyword %}
+            <a href="{{ url_for('words') }}" class="button secondary">Clear</a>
+            {% endif %}
+        </form>
+
+        {% if words %}
+            <div class="bulk-actions">
+                <div class="bulk-buttons">
+                    <button type="button" class="button secondary" id="bulk-edit-btn">Bulk edit</button>
+                    <form id="bulk-delete-form" action="{{ url_for('bulk_delete_words') }}" method="post" style="display:inline;">
+                        {{ bulk_delete_form.hidden_tag() }}
+                        <input type="hidden" name="word_ids" id="bulk-delete-ids">
+                        <button type="button" class="button secondary" id="bulk-delete-btn">Delete selected</button>
+                    </form>
+                </div>
+                <span class="word-meta" id="bulk-selection-count">0 selected</span>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="word-table">
+                    <thead>
+                        <tr>
+                            <th><input type="checkbox" id="select-all"></th>
+                            <th>Word</th>
+                            <th>Meaning</th>
+                            <th>Next review</th>
+                            <th>Last review</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for word in words %}
+                        <tr>
+                            <td><input type="checkbox" class="word-select" value="{{ word.id }}"></td>
+                            <td class="word-col">
+                                <div class="word-title">{{ word.word }}</div>
+                                <div class="word-meta">Level {{ word.level }}</div>
+                            </td>
+                            <td class="meaning-col">{{ word.meaning.replace('\n', '<br>')|safe }}</td>
+                            <td>{{ word.next_review }}</td>
+                            <td>{{ word.last_review or 'never' }}</td>
+                            <td class="actions-col">
+                                <div class="actions-group">
+                                    <a class="button secondary" href="{{ url_for('edit_word', word_id=word.id) }}">Edit</a>
+                                    <form action="{{ url_for('delete_word', word_id=word.id) }}" method="post" onsubmit="return confirm('Delete this word?');">
+                                        {{ delete_form.hidden_tag() }}
+                                        {{ delete_form.submit(class_='button secondary', id='delete-' ~ word.id) }}
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <input type="hidden" id="bulk-edit-url" value="{{ url_for('bulk_edit_words') }}">
+        {% else %}
+            <div class="empty-state">
+                <p>No words found. Try adjusting your search or add new entries.</p>
+            </div>
+        {% endif %}
+        <script>
+        (function() {
+            const checkboxes = Array.from(document.querySelectorAll('.word-select'));
+            const selectAll = document.getElementById('select-all');
+            const bulkDeleteBtn = document.getElementById('bulk-delete-btn');
+            const bulkDeleteIds = document.getElementById('bulk-delete-ids');
+            const bulkEditBtn = document.getElementById('bulk-edit-btn');
+            const bulkEditUrl = document.getElementById('bulk-edit-url');
+            const selectionCount = document.getElementById('bulk-selection-count');
+
+            function selectedIds() {
+                return checkboxes.filter(cb => cb.checked).map(cb => cb.value);
+            }
+
+            function updateSelectionState() {
+                const ids = selectedIds();
+                selectionCount.textContent = ids.length + ' selected';
+                if (selectAll) {
+                    selectAll.checked = ids.length && ids.length === checkboxes.length;
+                    selectAll.indeterminate = ids.length > 0 && ids.length < checkboxes.length;
+                }
+            }
+
+            checkboxes.forEach(cb => cb.addEventListener('change', updateSelectionState));
+
+            if (selectAll) {
+                selectAll.addEventListener('change', () => {
+                    checkboxes.forEach(cb => cb.checked = selectAll.checked);
+                    updateSelectionState();
+                });
+            }
+
+            if (bulkDeleteBtn) {
+                bulkDeleteBtn.addEventListener('click', () => {
+                    const ids = selectedIds();
+                    if (!ids.length) {
+                        alert('Select at least one word first.');
+                        return;
+                    }
+                    if (!confirm('Delete the selected words? This cannot be undone.')) {
+                        return;
+                    }
+                    bulkDeleteIds.value = ids.join(',');
+                    document.getElementById('bulk-delete-form').submit();
+                });
+            }
+
+            if (bulkEditBtn) {
+                bulkEditBtn.addEventListener('click', () => {
+                    const ids = selectedIds();
+                    if (!ids.length) {
+                        alert('Select at least one word first.');
+                        return;
+                    }
+                    const url = bulkEditUrl.value + '?ids=' + encodeURIComponent(ids.join(','));
+                    window.location.href = url;
+                });
+            }
+
+            updateSelectionState();
+        })();
+        </script>
+    </div>
+{% endblock %}

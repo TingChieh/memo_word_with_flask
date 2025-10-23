@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        {% if title %}
+        <title>{{ title }} - Memo Word</title>
+        {% else %}
+        <title>Memo Word</title>
+        {% endif %}
+        <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    </head>
+    <body>
+        <header class="topbar" data-topbar>
+            <div class="topbar__inner">
+                <div class="topbar__brand-group">
+                    <a class="brand" href="{{ url_for('landing') }}">Memo Word</a>
+                    <button class="topbar__toggle" type="button" aria-expanded="false" aria-label="Toggle navigation" data-nav-toggle>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </button>
+                </div>
+                <div class="topbar__actions" data-nav>
+                    {% if current_user.is_authenticated %}
+                    <span class="user-pill" aria-label="Signed in user">{{ current_user.username }}</span>
+                    <nav class="nav" aria-label="Main navigation">
+                        <a href="{{ url_for('index') }}">Dashboard</a>
+                        <a href="{{ url_for('review') }}">Review</a>
+                        <a href="{{ url_for('flashcards') }}">Flashcards</a>
+                        <a href="{{ url_for('words') }}">Words</a>
+                        <a href="{{ url_for('import_words') }}">Import</a>
+                        <a href="{{ url_for('logout') }}">Logout</a>
+                    </nav>
+                    {% else %}
+                    <nav class="nav" aria-label="Main navigation">
+                        <a href="{{ url_for('landing') }}">Home</a>
+                        <a href="{{ url_for('login') }}">Login</a>
+                        <a href="{{ url_for('register') }}">Register</a>
+                    </nav>
+                    {% endif %}
+                </div>
+            </div>
+        </header>
+        <main class="layout">
+            {% with messages = get_flashed_messages() %}
+            {% if messages %}
+            <ul class="flash-list">
+                {% for message in messages %}
+                <li>{{ message }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+            {% endwith %}
+            {% block content %}{% endblock %}
+        </main>
+        <script>
+        (function() {
+            const topbar = document.querySelector('[data-topbar]');
+            const toggle = document.querySelector('[data-nav-toggle]');
+            const nav = document.querySelector('[data-nav]');
+            let lastScroll = window.scrollY;
+
+            if (toggle && nav) {
+                toggle.addEventListener('click', () => {
+                    const isOpen = nav.classList.toggle('is-open');
+                    toggle.setAttribute('aria-expanded', String(isOpen));
+                });
+
+                nav.addEventListener('click', (event) => {
+                    if (event.target instanceof HTMLElement && event.target.tagName === 'A' && window.innerWidth <= 768) {
+                        nav.classList.remove('is-open');
+                        toggle.setAttribute('aria-expanded', 'false');
+                    }
+                });
+
+                window.addEventListener('resize', () => {
+                    if (window.innerWidth > 768) {
+                        nav.classList.remove('is-open');
+                        toggle.setAttribute('aria-expanded', 'false');
+                    }
+                });
+            }
+
+            if (topbar) {
+                window.addEventListener('scroll', () => {
+                    const current = window.scrollY;
+                    const navIsOpen = nav && nav.classList.contains('is-open');
+                    if (!navIsOpen && current > lastScroll && current > 80) {
+                        topbar.classList.add('topbar--hidden');
+                    } else {
+                        topbar.classList.remove('topbar--hidden');
+                    }
+                    lastScroll = current;
+                }, { passive: true });
+            }
+        })();
+        </script>
+    </body>
+</html>

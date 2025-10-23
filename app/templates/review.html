@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="card">
+        <h1>Review session</h1>
+
+        {% if word %}
+            <p>{{ remaining }} word{{ 's' if remaining != 1 else '' }} due today.</p>
+            <div>
+                <h2>{{ word.word }}</h2>
+                <p><strong>Meaning:</strong> {{ word.meaning }}</p>
+                {% if word.example %}
+                <blockquote>{{ word.example }}</blockquote>
+                {% endif %}
+                {% if word.reviews %}
+                <p class="word-meta">Last reviewed on {{ word.last_review or 'never' }} · Level {{ word.level }}</p>
+                {% else %}
+                <p class="word-meta">Not reviewed yet · Level {{ word.level }}</p>
+                {% endif %}
+            </div>
+            <form action="{{ url_for('review') }}" method="post">
+                {{ form.hidden_tag() }}
+                {{ form.word_id() }}
+                <div class="review-actions">
+                    {{ form.remembered(class_='button') }}
+                    {{ form.forgot(class_='button secondary') }}
+                </div>
+            </form>
+        {% else %}
+            <div class="empty-state">
+                <p>No words are due. Great work! Add more words or come back tomorrow.</p>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

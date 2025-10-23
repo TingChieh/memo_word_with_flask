@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="card card--narrow auth-card">
+        <h1>注册新账号</h1>
+        <p class="word-meta">创建你的专属词库，随时随地复习。</p>
+        <form action="" method="post" novalidate>
+            {{ form.hidden_tag() }}
+            <p>
+                {{ form.username.label }}
+                {{ form.username(size=32, placeholder='Choose a username') }}
+                {% for error in form.username.errors %}
+                <span class="error-text">{{ error }}</span>
+                {% endfor %}
+            </p>
+            <p>
+                {{ form.email.label }}
+                {{ form.email(size=40, placeholder='you@example.com') }}
+                {% for error in form.email.errors %}
+                <span class="error-text">{{ error }}</span>
+                {% endfor %}
+            </p>
+            <p>
+                {{ form.password.label }}
+                {{ form.password(size=32, placeholder='Create a password') }}
+                {% for error in form.password.errors %}
+                <span class="error-text">{{ error }}</span>
+                {% endfor %}
+            </p>
+            <p>
+                {{ form.password2.label }}
+                {{ form.password2(size=32, placeholder='Repeat your password') }}
+                {% for error in form.password2.errors %}
+                <span class="error-text">{{ error }}</span>
+                {% endfor %}
+            </p>
+            <div class="form-actions">
+                {{ form.submit(class_='button') }}
+                <a class="button secondary" href="{{ url_for('login') }}">Back to login</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}

@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h1>Hi {{ current_user.username }}, ready to review?</h1>
+    <p>Keep building your vocabulary by adding words and reviewing the ones due today.</p>
+
+    <section class="stats">
+        <div class="stat-card">
+            <span class="stat-label">Total words</span>
+            <span class="stat-value">{{ stats.total }}</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Due today</span>
+            <span class="stat-value">{{ stats.due }}</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Mastered</span>
+            <span class="stat-value">{{ stats.learned }}</span>
+        </div>
+    </section>
+
+    {% if due_words %}
+        <section class="card">
+            <h2>Due Today</h2>
+            <ul class="word-list">
+                {% for word in due_words %}
+                <li>
+                    <strong>{{ word.word }}</strong>
+                    <div>{{ word.meaning }}</div>
+                    <div class="word-meta">Next review {{ word.next_review }}</div>
+                </li>
+                {% endfor %}
+            </ul>
+            <p><a class="button" href="{{ url_for('review') }}">Start reviewing</a></p>
+        </section>
+    {% else %}
+        <section class="card empty-state">
+            <h2>No words due today</h2>
+            <p>Add more words or revisit them in the upcoming list below.</p>
+        </section>
+    {% endif %}
+
+    {% if upcoming_words %}
+        <section class="card">
+            <h2>Upcoming Reviews</h2>
+            <ul class="word-list">
+                {% for word in upcoming_words %}
+                <li>
+                    <strong>{{ word.word }}</strong>
+                    <div>{{ word.meaning }}</div>
+                    <div class="word-meta">Review on {{ word.next_review }}</div>
+                </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+
+    {% if heatmap_added %}
+        <section class="card heatmap-card">
+            <div class="heatmap-header">
+                <div>
+                    <h2>Words added in {{ selected_year }}</h2>
+                    <span class="word-meta">{{ heatmap_added.total }} word{{ heatmap_added.total != 1 and 's' or '' }} added</span>
+                </div>
+                <form action="{{ url_for('index') }}" method="get" class="heatmap-filter" novalidate>
+                    <label for="year-select">Year</label>
+                    <select id="year-select" name="year" onchange="this.form.submit()">
+                        {% for year in available_years %}
+                        <option value="{{ year }}" {% if year == selected_year %}selected{% endif %}>{{ year }}</option>
+                        {% endfor %}
+                    </select>
+                </form>
+            </div>
+            <div class="heatmap-wrapper">
+                <div class="heatmap-weekdays">
+                    <span>Mon</span>
+                    <span>Wed</span>
+                    <span>Fri</span>
+                </div>
+                <div class="heatmap-weeks">
+                    {% for week in heatmap_added.weeks %}
+                        <div class="heatmap-week">
+                            {% for day in week %}
+                                {% set title = day.count ~ ' word' ~ (day.count != 1 and 's' or '') ~ ' on ' ~ day.date %}
+                                <span
+                                    class="heatmap-cell heatmap-cell--{{ day.status }}{% if day.status == 'active' %} heatmap-cell--level-{{ day.level }}{% endif %}"
+                                    title="{{ title }}"
+                                    aria-label="{{ title }}"
+                                ></span>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="heatmap-legend">
+                <span class="word-meta">Less</span>
+                <span class="heatmap-cell heatmap-cell--empty"></span>
+                <span class="heatmap-cell heatmap-cell--level-1"></span>
+                <span class="heatmap-cell heatmap-cell--level-2"></span>
+                <span class="heatmap-cell heatmap-cell--level-3"></span>
+                <span class="heatmap-cell heatmap-cell--level-4"></span>
+                <span class="word-meta">More</span>
+            </div>
+        </section>
+    {% endif %}
+
+    {% if heatmap_reviewed %}
+        <section class="card heatmap-card">
+            <div class="heatmap-header">
+                <div>
+                    <h2>Words reviewed in {{ selected_year }}</h2>
+                    <span class="word-meta">{{ heatmap_reviewed.total }} review{{ heatmap_reviewed.total != 1 and 's' or '' }} logged</span>
+                </div>
+            </div>
+            <div class="heatmap-wrapper">
+                <div class="heatmap-weekdays">
+                    <span>Mon</span>
+                    <span>Wed</span>
+                    <span>Fri</span>
+                </div>
+                <div class="heatmap-weeks">
+                    {% for week in heatmap_reviewed.weeks %}
+                        <div class="heatmap-week">
+                            {% for day in week %}
+                                {% set title = day.count ~ ' review' ~ (day.count != 1 and 's' or '') ~ ' on ' ~ day.date %}
+                                <span
+                                    class="heatmap-cell heatmap-cell--{{ day.status }}{% if day.status == 'active' %} heatmap-cell--level-{{ day.level }}{% endif %}"
+                                    title="{{ title }}"
+                                    aria-label="{{ title }}"
+                                ></span>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="heatmap-legend">
+                <span class="word-meta">Less</span>
+                <span class="heatmap-cell heatmap-cell--empty"></span>
+                <span class="heatmap-cell heatmap-cell--level-1"></span>
+                <span class="heatmap-cell heatmap-cell--level-2"></span>
+                <span class="heatmap-cell heatmap-cell--level-3"></span>
+                <span class="heatmap-cell heatmap-cell--level-4"></span>
+                <span class="word-meta">More</span>
+            </div>
+        </section>
+    {% endif %}
+{% endblock %}

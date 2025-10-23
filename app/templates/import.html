@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="card">
+        <h1>Add or import words</h1>
+        <div class="import-grid">
+            <section class="import-panel">
+                <h2>Quick add</h2>
+                <p class="word-meta">Add a single word manually when you want to capture a new entry.</p>
+                <form action="{{ url_for('import_words') }}" method="post" novalidate>
+                    {{ single_form.hidden_tag() }}
+                    <p>
+                        {{ single_form.word.label }}
+                        {{ single_form.word(size=32, placeholder='Serendipity') }}
+                        {% for error in single_form.word.errors %}
+                        <span class="error-text">{{ error }}</span>
+                        {% endfor %}
+                    </p>
+                    <p>
+                        {{ single_form.meaning.label }}
+                        {{ single_form.meaning(rows=4, placeholder='A fortunate discovery made by accident') }}
+                        {% for error in single_form.meaning.errors %}
+                        <span class="error-text">{{ error }}</span>
+                        {% endfor %}
+                    </p>
+                    <p>
+                        {{ single_form.example.label }}
+                        {{ single_form.example(rows=3, placeholder='I found my favourite café by pure serendipity.') }}
+                    </p>
+                    <div class="form-actions">
+                        {{ single_form.submit(class_='button') }}
+                    </div>
+                </form>
+            </section>
+
+            <section class="import-panel">
+                <h2>Bulk import</h2>
+                <p class="word-meta">Upload a Markdown table or paste its contents below. Only missing words will be added.</p>
+                <form action="{{ url_for('import_words') }}" method="post" enctype="multipart/form-data" novalidate>
+                    {{ bulk_form.hidden_tag() }}
+                    <p>
+                        {{ bulk_form.markdown_file.label }}
+                        {{ bulk_form.markdown_file(accept='.md') }}
+                        {% for error in bulk_form.markdown_file.errors %}
+                        <span class="error-text">{{ error }}</span>
+                        {% endfor %}
+                    </p>
+                    <p>
+                        {{ bulk_form.markdown_text.label }}
+                        {{ bulk_form.markdown_text(rows=8, placeholder='| Words | Meaning |\n| --- | --- |\n| saturate | to fill completely... |') }}
+                        {% for error in bulk_form.markdown_text.errors %}
+                        <span class="error-text">{{ error }}</span>
+                        {% endfor %}
+                    </p>
+                    <div class="form-actions">
+                        {{ bulk_form.submit(class_='button') }}
+                    </div>
+                </form>
+                <p class="word-meta">Duplicates are skipped automatically.</p>
+            </section>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="card">
+        <h1>Bulk edit words</h1>
+        <p class="word-meta">Update the word, meaning, or example for each selected entry and save once.</p>
+        <form action="{{ url_for('bulk_edit_words') }}" method="post" novalidate>
+            {{ form.hidden_tag() }}
+            <div class="table-wrapper">
+                <table class="bulk-edit-table">
+                    <thead>
+                        <tr>
+                            <th>Word</th>
+                            <th>Meaning</th>
+                            <th>Example</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for word in words %}
+                        <tr>
+                            <td>
+                                <input type="text" name="word-{{ word.id }}" value="{{ word.word }}" required>
+                            </td>
+                            <td>
+                                <textarea name="meaning-{{ word.id }}" rows="3" required>{{ word.meaning }}</textarea>
+                            </td>
+                            <td>
+                                <textarea name="example-{{ word.id }}" rows="3">{{ word.example }}</textarea>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="form-actions">
+                {{ form.submit(class_='button') }}
+                <a class="button secondary" href="{{ url_for('words') }}">Cancel</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}

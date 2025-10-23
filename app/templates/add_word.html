@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="card">
+        <h1>Add a new word</h1>
+        <form action="{{ url_for('add_word') }}" method="post" novalidate>
+            {{ form.hidden_tag() }}
+            <p>
+                {{ form.word.label }}
+                {{ form.word(size=40, placeholder="E.g. serendipity") }}
+                {% for error in form.word.errors %}
+                <span class="error-text">{{ error }}</span>
+                {% endfor %}
+            </p>
+            <p>
+                {{ form.meaning.label }}
+                {{ form.meaning(rows=4, placeholder="A fortunate discovery made by accident") }}
+                {% for error in form.meaning.errors %}
+                <span class="error-text">{{ error }}</span>
+                {% endfor %}
+            </p>
+            <p>
+                {{ form.example.label }}
+                {{ form.example(rows=3, cols=60, placeholder="I found my favorite café by sheer serendipity.") }}
+            </p>
+            <p>{{ form.submit(class_='button') }}</p>
+        </form>
+        <p>Tip: use the review page right after adding a batch to reinforce them.</p>
+    </div>
+{% endblock %}
